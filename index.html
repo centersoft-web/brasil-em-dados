@@ -288,8 +288,8 @@ function propertyCalc(){
   /* ▲▲▲ FIM DO NOVO ▲▲▲ */
   gain=Number($('#propertyGain').value),inflation=Number($('#propertyInflation').value),box=$('#propertyResult');
   if(!Number.isFinite(value)||value<0||!Number.isFinite(gain)||gain<=-100||!Number.isFinite(inflation)||inflation<=-100){box.innerHTML='<strong>Preencha o valor inicial do imóvel</strong><p>Digite o valor no campo acima para calcular a valorização real.</p>';return}
-  const finalValue=value*(1+gain/100),inflationAdjusted=value*(1+inflation/100),real=((1+gain/100)/(1+inflation/100)-1)*100,realMoney=finalValue-inflationAdjusted;
-  box.innerHTML=`<strong>Valorização real: ${fmt(real)}%</strong><p>Valor após valorização: ${finalValue.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} · Valor corrigido pela inflação: ${inflationAdjusted.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} · Diferença: ${realMoney.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</p>`
+  const finalValue=value*(1+gain/100),inflationAdjusted=value*(1+inflation/100),real=((1+gain/100)/(1+inflation/100)-1)*100,realValue=value*(1+real/100),realMoney=finalValue-inflationAdjusted;
+  box.innerHTML=`<strong>Valorização real: ${fmt(real)}%</strong><p>Valor total do imóvel atualizado pela valorização real: ${realValue.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}<br>Valor após valorização nominal: ${finalValue.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}<br>Valor corrigido pela inflação: ${inflationAdjusted.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</p>`
 }
 ['#propertyValue','#propertyGain','#propertyInflation'].forEach(id=>$(id).addEventListener('input',propertyCalc));propertyCalc();
 function localDateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
