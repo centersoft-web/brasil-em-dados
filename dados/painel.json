@@ -1,47 +1,47 @@
 {
   "app": "Brasil em Dados",
   "version": 5,
-  "exportedAt": "2026-12-01T00:02:31-03:00",
+  "exportedAt": "2026-12-02T08:14:53-03:00",
   "meta": {
     "usd": {
-      "reference": "30/11/2026",
-      "consultedAt": "2026-12-01T00:02:28-03:00"
+      "reference": "01/12/2026",
+      "consultedAt": "2026-12-02T08:14:49-03:00"
     },
     "selic": {
       "reference": "09/12/2026",
-      "consultedAt": "2026-12-01T00:02:28-03:00"
+      "consultedAt": "2026-12-02T08:14:49-03:00"
     },
     "cdi": {
-      "reference": "27/11/2026",
-      "consultedAt": "2026-12-01T00:02:28-03:00"
+      "reference": "30/11/2026",
+      "consultedAt": "2026-12-02T08:14:50-03:00"
     },
     "tr": {
       "reference": "01/11/2026",
-      "consultedAt": "2026-12-01T00:02:29-03:00"
+      "consultedAt": "2026-12-02T08:14:50-03:00"
     },
     "ipca": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-01T00:02:29-03:00"
+      "consultedAt": "2026-12-02T08:14:51-03:00"
     },
     "ipca12": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-01T00:02:29-03:00"
+      "consultedAt": "2026-12-02T08:14:51-03:00"
     },
     "unemp": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-01T00:02:30-03:00"
+      "consultedAt": "2026-12-02T08:14:51-03:00"
     },
     "employed": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-01T00:02:30-03:00"
+      "consultedAt": "2026-12-02T08:14:51-03:00"
     },
     "population": {
       "reference": "2026",
-      "consultedAt": "2026-12-01T00:02:30-03:00"
+      "consultedAt": "2026-12-02T08:14:52-03:00"
     },
     "usdPtax": {
-      "reference": "30/11/2026",
-      "consultedAt": "2026-12-01T00:02:31-03:00"
+      "reference": "01/12/2026",
+      "consultedAt": "2026-12-02T08:14:52-03:00"
     },
     "treasury": {
       "reference": "Tesouro Prefixado 2029 / Tesouro IPCA+ 2032",
@@ -58,10 +58,6 @@
   },
   "state": {
     "usd": [
-      {
-        "label": "30/10/2026",
-        "value": 5.4206
-      },
       {
         "label": "03/11/2026",
         "value": 5.4929
@@ -137,6 +133,10 @@
       {
         "label": "30/11/2026",
         "value": 5.5495
+      },
+      {
+        "label": "01/12/2026",
+        "value": 5.568
       }
     ],
     "selic": [
@@ -223,7 +223,7 @@
     ],
     "cdi": [
       {
-        "label": "27/11/2026",
+        "label": "30/11/2026",
         "value": 0.050788
       }
     ],
@@ -493,11 +493,6 @@
     ],
     "usdPtax": [
       {
-        "label": "17/11/2026",
-        "dateTime": "2026-11-17 13:07:26.01516",
-        "value": 5.7845
-      },
-      {
         "label": "18/11/2026",
         "dateTime": "2026-11-18 13:08:44.271245",
         "value": 5.8096
@@ -536,6 +531,11 @@
         "label": "30/11/2026",
         "dateTime": "2026-11-30 13:07:36.316876",
         "value": 5.5495
+      },
+      {
+        "label": "01/12/2026",
+        "dateTime": "2026-12-01 13:08:23.32688",
+        "value": 5.568
       }
     ],
     "treasury": {
