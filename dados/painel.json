@@ -1,47 +1,47 @@
 {
   "app": "Brasil em Dados",
   "version": 6,
-  "exportedAt": "2026-12-03T19:21:03-03:00",
+  "exportedAt": "2026-12-03T19:23:11-03:00",
   "meta": {
     "usd": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-03T19:20:48-03:00"
+      "consultedAt": "2026-12-03T19:22:56-03:00"
     },
     "selic": {
       "reference": "09/12/2026",
-      "consultedAt": "2026-12-03T19:20:48-03:00"
+      "consultedAt": "2026-12-03T19:22:56-03:00"
     },
     "cdi": {
       "reference": "02/12/2026",
-      "consultedAt": "2026-12-03T19:20:49-03:00"
+      "consultedAt": "2026-12-03T19:22:57-03:00"
     },
     "tr": {
       "reference": "01/12/2026",
-      "consultedAt": "2026-12-03T19:20:50-03:00"
+      "consultedAt": "2026-12-03T19:22:57-03:00"
     },
     "ipca": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-03T19:20:50-03:00"
+      "consultedAt": "2026-12-03T19:22:58-03:00"
     },
     "ipca12": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-03T19:20:51-03:00"
+      "consultedAt": "2026-12-03T19:22:59-03:00"
     },
     "unemp": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-03T19:20:52-03:00"
+      "consultedAt": "2026-12-03T19:23:00-03:00"
     },
     "employed": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-03T19:20:52-03:00"
+      "consultedAt": "2026-12-03T19:23:01-03:00"
     },
     "population": {
       "reference": "2026",
-      "consultedAt": "2026-12-03T19:20:53-03:00"
+      "consultedAt": "2026-12-03T19:23:01-03:00"
     },
     "usdPtax": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-03T19:20:53-03:00"
+      "consultedAt": "2026-12-03T19:23:02-03:00"
     },
     "treasury": {
       "reference": "Tesouro Prefixado 2029 / Tesouro IPCA+ 2032",
@@ -57,7 +57,7 @@
     },
     "igpm": {
       "reference": "01/11/2026",
-      "consultedAt": "2026-12-03T19:20:50-03:00"
+      "consultedAt": "2026-12-03T19:22:58-03:00"
     },
     "usdCommercial": {
       "reference": "2026-12-03 16:30:00",
