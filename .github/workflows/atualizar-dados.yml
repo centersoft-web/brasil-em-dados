@@ -22,6 +22,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Disponibiliza secrets criados no ambiente github-pages ao job de coleta.
+    environment:
+      name: github-pages
 
     steps:
       - name: Baixar repositorio
@@ -35,7 +38,21 @@ jobs:
           git fetch origin main
           git reset --hard origin/main
 
+      - name: Verificar disponibilidade da chave da AwesomeAPI
+        env:
+          AWESOME_API_KEY: ${{ secrets.AWESOME_API_KEY }}
+        shell: bash
+        run: |
+          if [ -z "${AWESOME_API_KEY:-}" ]; then
+            echo "ERRO: o secret AWESOME_API_KEY nao esta disponivel para o job build."
+            echo "Confirme o nome exato em Repository secrets ou no ambiente github-pages."
+            exit 1
+          fi
+          echo "AWESOME_API_KEY encontrada e disponibilizada ao job."
+
       - name: Atualizar dados oficiais
+        env:
+          AWESOME_API_KEY: ${{ secrets.AWESOME_API_KEY }}
         run: python scripts/atualizar_dados.py
 
       - name: Preservar painel gerado
