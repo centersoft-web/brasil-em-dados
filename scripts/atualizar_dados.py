@@ -3,7 +3,7 @@ from urllib.request import Request, urlopen
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from html.parser import HTMLParser
-import csv, io, json, re, time
+import csv, io, json, os, re, time
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dados'/'painel.json'
@@ -11,11 +11,13 @@ OUT.parent.mkdir(parents=True,exist_ok=True)
 TZ=timezone(timedelta(hours=-3))
 
 def now_iso(): return datetime.now(TZ).isoformat(timespec='seconds')
-def get(url, text=False, timeout=90, attempts=3):
+def get(url, text=False, timeout=90, attempts=3, extra_headers=None):
+ headers={'User-Agent':'Mozilla/5.0 BrasilEmDadosGitHub/3.0','Accept':'application/json,text/plain,*/*','Accept-Language':'pt-BR,pt;q=0.9','Cache-Control':'no-cache'}
+ if extra_headers: headers.update(extra_headers)
  last_error=None
  for attempt in range(1,attempts+1):
   try:
-   req=Request(url,headers={'User-Agent':'Mozilla/5.0 BrasilEmDadosGitHub/2.1','Accept':'application/json,text/plain,*/*','Accept-Language':'pt-BR,pt;q=0.9','Cache-Control':'no-cache'})
+   req=Request(url,headers=headers)
    with urlopen(req,timeout=timeout) as r:
     raw=r.read(); charset=r.headers.get_content_charset() or 'utf-8'
    decoded=raw.decode(charset,errors='replace')
@@ -118,15 +120,21 @@ def main():
   try:old=json.loads(OUT.read_text(encoding='utf-8'))
   except:pass
  state=dict(old.get('state') or {});meta=dict(old.get('meta') or {});errors=[];now=datetime.now(TZ);start=now-timedelta(days=14);period=20
- # Cotação comercial indicativa. Sem chave, a fonte pode manter cache de até 1 minuto.
+ # Cotacao comercial autenticada pela chave armazenada no GitHub Actions.
  try:
-  commercial=normalize_commercial(get('https://economia.awesomeapi.com.br/json/last/USD-BRL?ts='+str(int(time.time()))))
+  api_key=os.getenv('AWESOME_API_KEY','').strip()
+  if not api_key: raise RuntimeError('Secret AWESOME_API_KEY nao foi disponibilizado ao script')
+  commercial=normalize_commercial(get(
+   'https://economia.awesomeapi.com.br/json/last/USD-BRL',
+   extra_headers={'x-api-key':api_key}
+  ))
+  if not commercial: raise ValueError('AwesomeAPI respondeu sem cotacao comercial valida')
   state['usdCommercial']=commercial
   meta['usdCommercial']={'reference':commercial[-1]['label'],'consultedAt':now_iso()}
  except Exception as e:
   errors.append(f'usdCommercial: {e}')
   # Mantem a ultima cotacao comercial valida do painel.json anterior, se existir.
-  if not state.get('usdCommercial'): state['usdCommercial']=[]
+  if not state.get('usdCommercial'): raise
  specs={
  'usd':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.10813/dados/ultimos/{period}?formato=json','bcb'),
  'selic':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/{period}?formato=json','bcb'),
