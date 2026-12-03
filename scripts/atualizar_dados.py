@@ -61,9 +61,9 @@ def normalize_ptax(payload):
  result.sort(key=lambda x:x['dateTime'])
  return result
 
-def normalize_commercial(payload):
- row=payload.get('USDBRL') if isinstance(payload,dict) else None
- if not row: raise ValueError('USD-BRL ausente na resposta')
+def normalize_commercial(payload, response_key, pair_name):
+ row=payload.get(response_key) if isinstance(payload,dict) else None
+ if not row: raise ValueError(f'{pair_name} ausente na resposta')
  bid=float(row['bid']); ask=float(row['ask']); raw=row.get('create_date') or ''
  label=raw or datetime.now(TZ).strftime('%d/%m/%Y %H:%M')
  return [{'label':label,'dateTime':raw,'value':bid,'bid':bid,'ask':ask,
@@ -120,21 +120,24 @@ def main():
   try:old=json.loads(OUT.read_text(encoding='utf-8'))
   except:pass
  state=dict(old.get('state') or {});meta=dict(old.get('meta') or {});errors=[];now=datetime.now(TZ);start=now-timedelta(days=14);period=20
- # Cotacao comercial autenticada pela chave armazenada no GitHub Actions.
+ # Cotacoes comerciais autenticadas pela mesma chave da AwesomeAPI.
  try:
   api_key=os.getenv('AWESOME_API_KEY','').strip()
   if not api_key: raise RuntimeError('Secret AWESOME_API_KEY nao foi disponibilizado ao script')
-  commercial=normalize_commercial(get(
-   'https://economia.awesomeapi.com.br/json/last/USD-BRL',
+  quotes=get(
+   'https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL',
    extra_headers={'x-api-key':api_key}
-  ))
-  if not commercial: raise ValueError('AwesomeAPI respondeu sem cotacao comercial valida')
+  )
+  commercial=normalize_commercial(quotes,'USDBRL','USD-BRL')
+  euro_commercial=normalize_commercial(quotes,'EURBRL','EUR-BRL')
   state['usdCommercial']=commercial
+  state['eurCommercial']=euro_commercial
   meta['usdCommercial']={'reference':commercial[-1]['label'],'consultedAt':now_iso()}
+  meta['eurCommercial']={'reference':euro_commercial[-1]['label'],'consultedAt':now_iso()}
  except Exception as e:
-  errors.append(f'usdCommercial: {e}')
-  # Mantem a ultima cotacao comercial valida do painel.json anterior, se existir.
-  if not state.get('usdCommercial'): raise
+  errors.append(f'commercialQuotes: {e}')
+  # Mantem as ultimas cotacoes validas do painel.json anterior, se existirem.
+  if not state.get('usdCommercial') or not state.get('eurCommercial'): raise
  specs={
  'usd':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.10813/dados/ultimos/{period}?formato=json','bcb'),
  'selic':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/{period}?formato=json','bcb'),
