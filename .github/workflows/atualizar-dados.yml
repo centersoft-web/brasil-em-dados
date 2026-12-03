@@ -2,9 +2,11 @@ name: Atualizar dados e publicar Pages
 
 on:
   workflow_dispatch:
+
   schedule:
-    # 09:37, 13:37 e 18:37 no horario de Brasilia, de segunda a sexta.
-    - cron: '37 12,16,21 * * 1-5'
+    # a cada 30 minutos, das 09:00 as 18:30 no horario de Brasilia, de segunda a sexta.
+    - cron: '*/30 12-21 * * 1-5'
+
   push:
     branches:
       - main
@@ -16,75 +18,58 @@ permissions:
   pages: write
   id-token: write
 
-# Use este mesmo grupo em qualquer outro workflow que grave na branch main.
 concurrency:
-  group: escrita-main-e-pages
+  group: github-pages
   cancel-in-progress: false
 
 jobs:
   atualizar-e-publicar:
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Baixar repositorio
+      - name: Baixar repositório
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      - name: Atualizar checkout antes da coleta
-        run: |
-          git fetch origin main
-          git reset --hard origin/main
-
       - name: Atualizar dados oficiais
         run: python scripts/atualizar_dados.py
 
-      - name: Preservar arquivo gerado
+      - name: Preservar painel gerado
         run: cp dados/painel.json "$RUNNER_TEMP/painel.json"
 
-      - name: Salvar painel.json com protecao contra corrida
+      - name: Salvar painel.json no repositório
         shell: bash
         run: |
           set -euo pipefail
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           for tentativa in 1 2 3 4 5; do
-            echo "Tentativa ${tentativa} de 5"
-
-            # Comeca sempre do estado remoto mais recente.
             git fetch origin main
             git reset --hard origin/main
-
-            # Reaplica somente o JSON produzido nesta execucao.
             cp "$RUNNER_TEMP/painel.json" dados/painel.json
             git add dados/painel.json
 
             if git diff --cached --quiet; then
-              echo "O painel remoto ja possui estes dados."
+              echo "Sem alteração no painel."
               exit 0
             fi
 
-            git commit -m "Atualiza indicadores economicos"
-
+            git commit -m "Atualiza indicadores econômicos"
             if git push origin HEAD:main; then
-              echo "Atualizacao enviada com sucesso."
               exit 0
             fi
-
-            echo "A main mudou durante o push. Recriando o commit sobre a versao mais recente..."
             sleep $((tentativa * 3))
           done
-
-          echo "Falha: a branch main continuou mudando durante todas as tentativas."
           exit 1
 
-      - name: Sincronizar arquivos para publicacao
+      - name: Sincronizar conteúdo para publicação
         run: |
           git fetch origin main
           git reset --hard origin/main
