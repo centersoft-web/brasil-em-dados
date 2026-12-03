@@ -620,7 +620,14 @@
         "value": 1.24
       }
     ],
-    "usdCommercial": []
+    "usdCommercial": [
+  {
+    "label": "2026-12-03 16:30:00",
+    "value": 5.65,
+    "bid": 5.65,
+    "ask": 5.66
+  }
+]
   },
   "errors": [
     "usdCommercial: HTTP Error 429: Too Many Requests",
