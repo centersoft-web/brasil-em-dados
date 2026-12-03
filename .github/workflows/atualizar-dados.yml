@@ -2,14 +2,11 @@ name: Atualizar dados e publicar Pages
 
 on:
   workflow_dispatch:
-
   schedule:
-    # a cada 30 minutos, das 09:00 as 18:30 no horario de Brasilia, de segunda a sexta.
-    - cron: '*/30 12-21 * * 1-5'
-
+    # 09:37, 13:37 e 18:37 em Brasilia, de segunda a sexta.
+    - cron: '37 12,16,21 * * 1-5'
   push:
-    branches:
-      - main
+    branches: [main]
     paths-ignore:
       - 'dados/painel.json'
 
@@ -19,23 +16,24 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: brasil-em-dados-pages
   cancel-in-progress: false
 
 jobs:
-  atualizar-e-publicar:
+  build:
     runs-on: ubuntu-latest
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Baixar repositório
+      - name: Baixar repositorio
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+
+      - name: Sincronizar branch main
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
 
       - name: Atualizar dados oficiais
         run: python scripts/atualizar_dados.py
@@ -43,7 +41,7 @@ jobs:
       - name: Preservar painel gerado
         run: cp dados/painel.json "$RUNNER_TEMP/painel.json"
 
-      - name: Salvar painel.json no repositório
+      - name: Salvar painel.json no repositorio
         shell: bash
         run: |
           set -euo pipefail
@@ -57,31 +55,55 @@ jobs:
             git add dados/painel.json
 
             if git diff --cached --quiet; then
-              echo "Sem alteração no painel."
-              exit 0
+              echo "Sem alteracoes em dados/painel.json."
+              break
             fi
 
-            git commit -m "Atualiza indicadores econômicos"
+            git commit -m "Atualiza indicadores economicos"
             if git push origin HEAD:main; then
-              exit 0
+              echo "Atualizacao enviada."
+              break
+            fi
+
+            if [ "$tentativa" -eq 5 ]; then
+              echo "Falha ao enviar painel.json apos 5 tentativas."
+              exit 1
             fi
             sleep $((tentativa * 3))
           done
-          exit 1
 
-      - name: Sincronizar conteúdo para publicação
+      - name: Sincronizar conteudo que sera publicado
         run: |
           git fetch origin main
           git reset --hard origin/main
 
+      - name: Preparar pasta do site
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site/dados
+          cp index.html _site/index.html
+          cp icon.ico _site/icon.ico
+          cp dados/painel.json _site/dados/painel.json
+          if [ -f README.md ]; then cp README.md _site/README.md; fi
+
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Empacotar o site
+      - name: Criar artefato github-pages
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: ./_site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Publicar no GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
