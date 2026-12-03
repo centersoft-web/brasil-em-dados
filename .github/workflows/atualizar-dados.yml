@@ -16,9 +16,9 @@ permissions:
   pages: write
   id-token: write
 
-# Impede duas execucoes deste workflow de alterarem/publicarem ao mesmo tempo.
+# Use este mesmo grupo em qualquer outro workflow que grave na branch main.
 concurrency:
-  group: atualizar-dados-e-pages-main
+  group: escrita-main-e-pages
   cancel-in-progress: false
 
 jobs:
@@ -35,46 +35,59 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Sincronizar com a branch remota
+      - name: Atualizar checkout antes da coleta
         run: |
-          git pull --rebase origin main
+          git fetch origin main
+          git reset --hard origin/main
 
       - name: Atualizar dados oficiais
         run: python scripts/atualizar_dados.py
 
-      - name: Salvar painel.json no repositorio
+      - name: Preservar arquivo gerado
+        run: cp dados/painel.json "$RUNNER_TEMP/painel.json"
+
+      - name: Salvar painel.json com protecao contra corrida
         shell: bash
         run: |
           set -euo pipefail
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dados/painel.json
 
-          if git diff --cached --quiet; then
-            echo "Nenhuma alteracao em dados/painel.json."
-            exit 0
-          fi
+          for tentativa in 1 2 3 4 5; do
+            echo "Tentativa ${tentativa} de 5"
 
-          git commit -m "Atualiza indicadores economicos"
-
-          # Integra qualquer commit que tenha chegado durante a execucao.
-          # Faz ate 3 tentativas para cobrir atualizacoes simultaneas da main.
-          for tentativa in 1 2 3; do
+            # Comeca sempre do estado remoto mais recente.
             git fetch origin main
-            git rebase origin/main
+            git reset --hard origin/main
+
+            # Reaplica somente o JSON produzido nesta execucao.
+            cp "$RUNNER_TEMP/painel.json" dados/painel.json
+            git add dados/painel.json
+
+            if git diff --cached --quiet; then
+              echo "O painel remoto ja possui estes dados."
+              exit 0
+            fi
+
+            git commit -m "Atualiza indicadores economicos"
 
             if git push origin HEAD:main; then
               echo "Atualizacao enviada com sucesso."
               exit 0
             fi
 
-            echo "Push recusado na tentativa ${tentativa}; tentando novamente..."
+            echo "A main mudou durante o push. Recriando o commit sobre a versao mais recente..."
             sleep $((tentativa * 3))
           done
 
-          echo "Nao foi possivel enviar a atualizacao apos 3 tentativas."
+          echo "Falha: a branch main continuou mudando durante todas as tentativas."
           exit 1
+
+      - name: Sincronizar arquivos para publicacao
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
