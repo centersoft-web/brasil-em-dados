@@ -3,7 +3,7 @@ from urllib.request import Request, urlopen
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from html.parser import HTMLParser
-import csv, io, json, re
+import csv, io, json, re, time
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dados'/'painel.json'
@@ -11,11 +11,19 @@ OUT.parent.mkdir(parents=True,exist_ok=True)
 TZ=timezone(timedelta(hours=-3))
 
 def now_iso(): return datetime.now(TZ).isoformat(timespec='seconds')
-def get(url, text=False, timeout=90):
- req=Request(url,headers={'User-Agent':'Mozilla/5.0 BrasilEmDadosGitHub/2.0','Accept':'application/json,text/plain,*/*','Accept-Language':'pt-BR,pt;q=0.9'})
- with urlopen(req,timeout=timeout) as r: raw=r.read(); charset=r.headers.get_content_charset() or 'utf-8'
- decoded=raw.decode(charset,errors='replace')
- return decoded if text else json.loads(decoded)
+def get(url, text=False, timeout=90, attempts=3):
+ last_error=None
+ for attempt in range(1,attempts+1):
+  try:
+   req=Request(url,headers={'User-Agent':'Mozilla/5.0 BrasilEmDadosGitHub/2.1','Accept':'application/json,text/plain,*/*','Accept-Language':'pt-BR,pt;q=0.9','Cache-Control':'no-cache'})
+   with urlopen(req,timeout=timeout) as r:
+    raw=r.read(); charset=r.headers.get_content_charset() or 'utf-8'
+   decoded=raw.decode(charset,errors='replace')
+   return decoded if text else json.loads(decoded)
+  except Exception as exc:
+   last_error=exc
+   if attempt<attempts: time.sleep(attempt*3)
+ raise last_error
 def us_date(d): return d.strftime('%m-%d-%Y')
 def parse_num(v):
  v=re.sub(r'[^0-9,.-]','',str(v)).replace('.','').replace(',','.')
@@ -112,10 +120,13 @@ def main():
  state=dict(old.get('state') or {});meta=dict(old.get('meta') or {});errors=[];now=datetime.now(TZ);start=now-timedelta(days=14);period=20
  # Cotação comercial indicativa. Sem chave, a fonte pode manter cache de até 1 minuto.
  try:
-  commercial=normalize_commercial(get('https://economia.awesomeapi.com.br/json/last/USD-BRL'))
+  commercial=normalize_commercial(get('https://economia.awesomeapi.com.br/json/last/USD-BRL?ts='+str(int(time.time()))))
   state['usdCommercial']=commercial
   meta['usdCommercial']={'reference':commercial[-1]['label'],'consultedAt':now_iso()}
- except Exception as e: errors.append(f'usdCommercial: {e}')
+ except Exception as e:
+  errors.append(f'usdCommercial: {e}')
+  # Mantem a ultima cotacao comercial valida do painel.json anterior, se existir.
+  if not state.get('usdCommercial'): state['usdCommercial']=[]
  specs={
  'usd':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.10813/dados/ultimos/{period}?formato=json','bcb'),
  'selic':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/{period}?formato=json','bcb'),
