@@ -2,11 +2,9 @@ name: Atualizar dados e publicar Pages
 
 on:
   workflow_dispatch:
-
   schedule:
-    # 09:37, 13:37 e 18:37 no horário de Brasília, de segunda a sexta.
+    # 09:37, 13:37 e 18:37 no horario de Brasilia, de segunda a sexta.
     - cron: '37 12,16,21 * * 1-5'
-
   push:
     branches:
       - main
@@ -18,35 +16,65 @@ permissions:
   pages: write
   id-token: write
 
+# Impede duas execucoes deste workflow de alterarem/publicarem ao mesmo tempo.
 concurrency:
-  group: github-pages
+  group: atualizar-dados-e-pages-main
   cancel-in-progress: false
 
 jobs:
   atualizar-e-publicar:
     runs-on: ubuntu-latest
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Baixar repositório
+      - name: Baixar repositorio
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sincronizar com a branch remota
+        run: |
+          git pull --rebase origin main
 
       - name: Atualizar dados oficiais
         run: python scripts/atualizar_dados.py
 
-      - name: Salvar painel.json no repositório
+      - name: Salvar painel.json no repositorio
+        shell: bash
         run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dados/painel.json
 
-          if ! git diff --cached --quiet; then
-            git commit -m "Atualiza indicadores econômicos"
-            git push
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteracao em dados/painel.json."
+            exit 0
           fi
+
+          git commit -m "Atualiza indicadores economicos"
+
+          # Integra qualquer commit que tenha chegado durante a execucao.
+          # Faz ate 3 tentativas para cobrir atualizacoes simultaneas da main.
+          for tentativa in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+
+            if git push origin HEAD:main; then
+              echo "Atualizacao enviada com sucesso."
+              exit 0
+            fi
+
+            echo "Push recusado na tentativa ${tentativa}; tentando novamente..."
+            sleep $((tentativa * 3))
+          done
+
+          echo "Nao foi possivel enviar a atualizacao apos 3 tentativas."
+          exit 1
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
