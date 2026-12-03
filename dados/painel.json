@@ -1,47 +1,47 @@
 {
   "app": "Brasil em Dados",
   "version": 6,
-  "exportedAt": "2026-12-03T20:00:07-03:00",
+  "exportedAt": "2026-12-03T20:13:07-03:00",
   "meta": {
     "usd": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-03T19:59:51-03:00"
+      "consultedAt": "2026-12-03T20:12:53-03:00"
     },
     "selic": {
       "reference": "09/12/2026",
-      "consultedAt": "2026-12-03T19:59:52-03:00"
+      "consultedAt": "2026-12-03T20:12:53-03:00"
     },
     "cdi": {
       "reference": "02/12/2026",
-      "consultedAt": "2026-12-03T19:59:53-03:00"
+      "consultedAt": "2026-12-03T20:12:54-03:00"
     },
     "tr": {
       "reference": "01/12/2026",
-      "consultedAt": "2026-12-03T19:59:54-03:00"
+      "consultedAt": "2026-12-03T20:12:54-03:00"
     },
     "ipca": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-03T19:59:55-03:00"
+      "consultedAt": "2026-12-03T20:12:55-03:00"
     },
     "ipca12": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-03T19:59:55-03:00"
+      "consultedAt": "2026-12-03T20:12:56-03:00"
     },
     "unemp": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-03T19:59:56-03:00"
+      "consultedAt": "2026-12-03T20:12:56-03:00"
     },
     "employed": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-03T19:59:56-03:00"
+      "consultedAt": "2026-12-03T20:12:57-03:00"
     },
     "population": {
       "reference": "2026",
-      "consultedAt": "2026-12-03T19:59:56-03:00"
+      "consultedAt": "2026-12-03T20:12:57-03:00"
     },
     "usdPtax": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-03T19:59:57-03:00"
+      "consultedAt": "2026-12-03T20:12:58-03:00"
     },
     "treasury": {
       "reference": "Tesouro Prefixado 2029 / Tesouro IPCA+ 2032",
@@ -57,11 +57,11 @@
     },
     "igpm": {
       "reference": "01/11/2026",
-      "consultedAt": "2026-12-03T19:59:54-03:00"
+      "consultedAt": "2026-12-03T20:12:54-03:00"
     },
     "usdCommercial": {
       "reference": "2026-12-03 19:30:06",
-      "consultedAt": "2026-12-03T19:59:50-03:00"
+      "consultedAt": "2026-12-03T20:12:52-03:00"
     }
   },
   "state": {
