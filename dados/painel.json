@@ -1,47 +1,47 @@
 {
   "app": "Brasil em Dados",
-  "version": 5,
-  "exportedAt": "2026-12-03T18:10:33-03:00",
+  "version": 6,
+  "exportedAt": "2026-12-03T18:21:42-03:00",
   "meta": {
     "usd": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-03T18:10:26-03:00"
+      "consultedAt": "2026-12-03T18:21:37-03:00"
     },
     "selic": {
       "reference": "09/12/2026",
-      "consultedAt": "2026-12-03T18:10:27-03:00"
+      "consultedAt": "2026-12-03T18:21:37-03:00"
     },
     "cdi": {
       "reference": "02/12/2026",
-      "consultedAt": "2026-12-03T18:10:28-03:00"
+      "consultedAt": "2026-12-03T18:21:37-03:00"
     },
     "tr": {
       "reference": "01/12/2026",
-      "consultedAt": "2026-12-03T18:10:28-03:00"
+      "consultedAt": "2026-12-03T18:21:38-03:00"
     },
     "ipca": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-03T18:10:29-03:00"
+      "consultedAt": "2026-12-03T18:21:40-03:00"
     },
     "ipca12": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-03T18:10:30-03:00"
+      "consultedAt": "2026-12-03T18:21:40-03:00"
     },
     "unemp": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-03T18:10:31-03:00"
+      "consultedAt": "2026-12-03T18:21:40-03:00"
     },
     "employed": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-03T18:10:31-03:00"
+      "consultedAt": "2026-12-03T18:21:41-03:00"
     },
     "population": {
       "reference": "2026",
-      "consultedAt": "2026-12-03T18:10:32-03:00"
+      "consultedAt": "2026-12-03T18:21:41-03:00"
     },
     "usdPtax": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-03T18:10:32-03:00"
+      "consultedAt": "2026-12-03T18:21:42-03:00"
     },
     "treasury": {
       "reference": "Tesouro Prefixado 2029 / Tesouro IPCA+ 2032",
@@ -54,6 +54,10 @@
     "eurPtax": {
       "reference": "06/11/2026",
       "consultedAt": "2026-11-06T22:07:58-03:00"
+    },
+    "igpm": {
+      "reference": "01/11/2026",
+      "consultedAt": "2026-12-03T18:21:38-03:00"
     }
   },
   "state": {
@@ -561,9 +565,64 @@
         "dateTime": "2026-11-06 13:00:00",
         "value": 6.13
       }
+    ],
+    "igpm": [
+      {
+        "label": "01/11/2025",
+        "value": 0.27
+      },
+      {
+        "label": "01/12/2025",
+        "value": -0.01
+      },
+      {
+        "label": "01/01/2026",
+        "value": 0.41
+      },
+      {
+        "label": "01/02/2026",
+        "value": -0.73
+      },
+      {
+        "label": "01/03/2026",
+        "value": 0.52
+      },
+      {
+        "label": "01/04/2026",
+        "value": 2.73
+      },
+      {
+        "label": "01/05/2026",
+        "value": 0.84
+      },
+      {
+        "label": "01/06/2026",
+        "value": -0.5
+      },
+      {
+        "label": "01/07/2026",
+        "value": -1.16
+      },
+      {
+        "label": "01/08/2026",
+        "value": -0.22
+      },
+      {
+        "label": "01/09/2026",
+        "value": 1.57
+      },
+      {
+        "label": "01/10/2026",
+        "value": 1.47
+      },
+      {
+        "label": "01/11/2026",
+        "value": 1.24
+      }
     ]
   },
   "errors": [
+    "usdCommercial: HTTP Error 429: Too Many Requests",
     "treasury: HTTP Error 403: Forbidden",
     "ibov: tabela diária do Ibovespa não encontrada"
   ]
