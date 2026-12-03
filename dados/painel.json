@@ -58,6 +58,10 @@
     "igpm": {
       "reference": "01/11/2026",
       "consultedAt": "2026-12-03T18:48:23-03:00"
+    },
+    "usdCommercial": {
+      "reference": "2026-12-03 16:30:00",
+      "consultedAt": "2026-12-03T18:48:34-03:00"
     }
   },
   "state": {
@@ -621,13 +625,13 @@
       }
     ],
     "usdCommercial": [
-  {
-    "label": "2026-12-03 16:30:00",
-    "value": 5.65,
-    "bid": 5.65,
-    "ask": 5.66
-  }
-]
+      {
+        "label": "2026-12-03 16:30:00",
+        "value": 5.65,
+        "bid": 5.65,
+        "ask": 5.66
+      }
+    ]
   },
   "errors": [
     "usdCommercial: HTTP Error 429: Too Many Requests",
