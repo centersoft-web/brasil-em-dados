@@ -1,47 +1,47 @@
 {
   "app": "Brasil em Dados",
   "version": 6,
-  "exportedAt": "2026-12-03T18:21:42-03:00",
+  "exportedAt": "2026-12-03T18:29:11-03:00",
   "meta": {
     "usd": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-03T18:21:37-03:00"
+      "consultedAt": "2026-12-03T18:28:55-03:00"
     },
     "selic": {
       "reference": "09/12/2026",
-      "consultedAt": "2026-12-03T18:21:37-03:00"
+      "consultedAt": "2026-12-03T18:28:55-03:00"
     },
     "cdi": {
       "reference": "02/12/2026",
-      "consultedAt": "2026-12-03T18:21:37-03:00"
+      "consultedAt": "2026-12-03T18:28:56-03:00"
     },
     "tr": {
       "reference": "01/12/2026",
-      "consultedAt": "2026-12-03T18:21:38-03:00"
+      "consultedAt": "2026-12-03T18:28:57-03:00"
     },
     "ipca": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-03T18:21:40-03:00"
+      "consultedAt": "2026-12-03T18:28:58-03:00"
     },
     "ipca12": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-03T18:21:40-03:00"
+      "consultedAt": "2026-12-03T18:28:58-03:00"
     },
     "unemp": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-03T18:21:40-03:00"
+      "consultedAt": "2026-12-03T18:28:59-03:00"
     },
     "employed": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-03T18:21:41-03:00"
+      "consultedAt": "2026-12-03T18:29:00-03:00"
     },
     "population": {
       "reference": "2026",
-      "consultedAt": "2026-12-03T18:21:41-03:00"
+      "consultedAt": "2026-12-03T18:29:00-03:00"
     },
     "usdPtax": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-03T18:21:42-03:00"
+      "consultedAt": "2026-12-03T18:29:01-03:00"
     },
     "treasury": {
       "reference": "Tesouro Prefixado 2029 / Tesouro IPCA+ 2032",
@@ -57,7 +57,7 @@
     },
     "igpm": {
       "reference": "01/11/2026",
-      "consultedAt": "2026-12-03T18:21:38-03:00"
+      "consultedAt": "2026-12-03T18:28:57-03:00"
     }
   },
   "state": {
@@ -619,7 +619,8 @@
         "label": "01/11/2026",
         "value": 1.24
       }
-    ]
+    ],
+    "usdCommercial": []
   },
   "errors": [
     "usdCommercial: HTTP Error 429: Too Many Requests",
