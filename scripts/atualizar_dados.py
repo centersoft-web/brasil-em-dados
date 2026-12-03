@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 from urllib.request import Request, urlopen
-from urllib.error import HTTPError
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from html.parser import HTMLParser
-import csv, io, json, re, time
+import csv, io, json, re
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dados'/'painel.json'
@@ -13,11 +12,10 @@ TZ=timezone(timedelta(hours=-3))
 
 def now_iso(): return datetime.now(TZ).isoformat(timespec='seconds')
 def get(url, text=False, timeout=90):
- req=Request(url,headers={'User-Agent':'Mozilla/5.0 BrasilEmDadosGitHub/1.0','Accept-Language':'pt-BR,pt;q=0.9'})
+ req=Request(url,headers={'User-Agent':'Mozilla/5.0 BrasilEmDadosGitHub/2.0','Accept':'application/json,text/plain,*/*','Accept-Language':'pt-BR,pt;q=0.9'})
  with urlopen(req,timeout=timeout) as r: raw=r.read(); charset=r.headers.get_content_charset() or 'utf-8'
  decoded=raw.decode(charset,errors='replace')
  return decoded if text else json.loads(decoded)
-def br_date(d): return d.strftime('%d/%m/%Y')
 def us_date(d): return d.strftime('%m-%d-%Y')
 def parse_num(v):
  v=re.sub(r'[^0-9,.-]','',str(v)).replace('.','').replace(',','.')
@@ -29,7 +27,6 @@ def sidra_label(row):
   code=str(row.get(k,'')).strip()
   if re.fullmatch(r'(19|20|21)\d{2}([01]\d)?',code): return row.get(k[:-1]+'N') or code
  return row.get('D3N') or row.get('D2N') or row.get('D1N') or ''
-
 def normalize_bcb(payload):
  result=[]
  for row in payload if isinstance(payload,list) else []:
@@ -37,7 +34,6 @@ def normalize_bcb(payload):
   except:continue
   result.append({'label':row.get('data',''),'value':value})
  return result
-
 def normalize_sidra(payload):
  result=[]
  for row in payload[1:] if isinstance(payload,list) and len(payload)>1 else []:
@@ -45,7 +41,6 @@ def normalize_sidra(payload):
   except:continue
   result.append({'label':sidra_label(row),'value':value})
  return result
-
 def normalize_ptax(payload):
  result=[]
  for row in payload.get('value',[]) if isinstance(payload,dict) else []:
@@ -56,8 +51,14 @@ def normalize_ptax(payload):
  result.sort(key=lambda x:x['dateTime'])
  return result
 
-def meta_from_bcb(payload): return payload[-1].get('data','não informada') if payload else 'não informada'
-def meta_from_sidra(payload): return sidra_label(payload[-1]) if isinstance(payload,list) and len(payload)>1 else 'não informada'
+def normalize_commercial(payload):
+ row=payload.get('USDBRL') if isinstance(payload,dict) else None
+ if not row: raise ValueError('USD-BRL ausente na resposta')
+ bid=float(row['bid']); ask=float(row['ask']); raw=row.get('create_date') or ''
+ label=raw or datetime.now(TZ).strftime('%d/%m/%Y %H:%M')
+ return [{'label':label,'dateTime':raw,'value':bid,'bid':bid,'ask':ask,
+          'high':float(row.get('high') or bid),'low':float(row.get('low') or bid),
+          'pctChange':float(row.get('pctChange') or 0)}]
 
 class TableParser(HTMLParser):
  def __init__(self): super().__init__();self.tables=[];self.table=None;self.row=None;self.cell=None
@@ -83,9 +84,8 @@ def parse_ibov(html):
  for row in table[1:]:
   try: day=int(row[0])
   except: continue
-  if not 1<=day<=31:continue
   for i,val in enumerate(row[1:],1):
-   if i>=len(header) or header[i] not in months or not val.strip():continue
+   if not 1<=day<=31 or i>=len(header) or header[i] not in months or not val.strip():continue
    num=parse_num(val)
    if num is None or num<1000:continue
    try:d=datetime(year,months[header[i]],day)
@@ -96,8 +96,7 @@ def parse_ibov(html):
  return points
 
 def parse_treasury(raw):
- rows=list(csv.reader(io.StringIO(raw.lstrip('\ufeff')),delimiter=';'))[1:]
- items=[]
+ rows=list(csv.reader(io.StringIO(raw.lstrip('\ufeff')),delimiter=';'))[1:];items=[]
  for r in rows:
   if len(r)>=2:items.append({'title':r[0].strip(),'yield':r[1].strip(),'maturity':r[4].strip() if len(r)>4 else ''})
  prefix=sorted((x for x in items if re.match(r'^Tesouro Prefixado \d',x['title'])),key=lambda x:x['maturity'])
@@ -111,11 +110,18 @@ def main():
   try:old=json.loads(OUT.read_text(encoding='utf-8'))
   except:pass
  state=dict(old.get('state') or {});meta=dict(old.get('meta') or {});errors=[];now=datetime.now(TZ);start=now-timedelta(days=14);period=20
+ # Cotação comercial indicativa. Sem chave, a fonte pode manter cache de até 1 minuto.
+ try:
+  commercial=normalize_commercial(get('https://economia.awesomeapi.com.br/json/last/USD-BRL'))
+  state['usdCommercial']=commercial
+  meta['usdCommercial']={'reference':commercial[-1]['label'],'consultedAt':now_iso()}
+ except Exception as e: errors.append(f'usdCommercial: {e}')
  specs={
  'usd':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.10813/dados/ultimos/{period}?formato=json','bcb'),
  'selic':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/{period}?formato=json','bcb'),
  'cdi':('https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados/ultimos/1?formato=json','bcb'),
  'tr':('https://api.bcb.gov.br/dados/serie/bcdata.sgs.7812/dados/ultimos/1?formato=json','bcb'),
+ 'igpm':(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados/ultimos/13?formato=json','bcb'),
  'ipca':(f'https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/63/p/last%20{period}/d/v63%202','sidra'),
  'ipca12':('https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2265/p/last%201/d/v2265%202','sidra'),
  'unemp':(f'https://apisidra.ibge.gov.br/values/t/6381/n1/all/v/4099/p/last%20{period}/d/v4099%201','sidra'),
@@ -123,13 +129,13 @@ def main():
  'population':('https://apisidra.ibge.gov.br/values/t/6579/n1/all/v/9324/p/last%201/d/v9324%201','sidra')}
  for key,(url,kind) in specs.items():
   try:
-   payload=get(url);normalized=normalize_bcb(payload) if kind=='bcb' else normalize_sidra(payload);
+   payload=get(url);normalized=normalize_bcb(payload) if kind=='bcb' else normalize_sidra(payload)
    if not normalized:raise ValueError('resposta sem valores válidos')
-   state[key]=normalized;ref=normalized[-1]['label'];meta[key]={'reference':ref,'consultedAt':now_iso()}
+   state[key]=normalized;meta[key]={'reference':normalized[-1]['label'],'consultedAt':now_iso()}
   except Exception as e:errors.append(f'{key}: {e}')
  try:
   url=f"https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial='{us_date(start)}'&@dataFinalCotacao='{us_date(now)}'&$top=100&$format=json&$select=cotacaoCompra,dataHoraCotacao"
-  payload=get(url);normalized=normalize_ptax(payload);
+  normalized=normalize_ptax(get(url))
   if not normalized:raise ValueError('PTAX sem valores válidos')
   state['usdPtax']=normalized;meta['usdPtax']={'reference':normalized[-1]['label'],'consultedAt':now_iso()}
  except Exception as e:errors.append(f'usdPtax: {e}')
@@ -139,7 +145,7 @@ def main():
  try:
   html=get('https://sistemaswebb3-listados.b3.com.br/indexStatisticsPage/daily-evolution/IBOVESPA?language=pt-br',text=True);pts=parse_ibov(html);state['ibov']=pts;meta['ibov']={'reference':pts[-1]['label'],'consultedAt':now_iso()}
  except Exception as e:errors.append(f'ibov: {e}')
- package={'app':'Brasil em Dados','version':5,'exportedAt':now_iso(),'meta':meta,'state':state,'errors':errors}
+ package={'app':'Brasil em Dados','version':6,'exportedAt':now_iso(),'meta':meta,'state':state,'errors':errors}
  OUT.write_text(json.dumps(package,ensure_ascii=False,indent=2),encoding='utf-8')
  print(json.dumps({'saved':str(OUT),'errors':errors},ensure_ascii=False))
  if not state:raise SystemExit(1)
