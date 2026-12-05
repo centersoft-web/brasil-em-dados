@@ -1,47 +1,47 @@
 {
   "app": "Brasil em Dados",
   "version": 6,
-  "exportedAt": "2026-12-04T18:10:10-03:00",
+  "exportedAt": "2026-12-05T00:02:46-03:00",
   "meta": {
     "usd": {
       "reference": "04/12/2026",
-      "consultedAt": "2026-12-04T18:09:56-03:00"
+      "consultedAt": "2026-12-05T00:02:29-03:00"
     },
     "selic": {
       "reference": "09/12/2026",
-      "consultedAt": "2026-12-04T18:09:57-03:00"
+      "consultedAt": "2026-12-05T00:02:30-03:00"
     },
     "cdi": {
       "reference": "03/12/2026",
-      "consultedAt": "2026-12-04T18:09:57-03:00"
+      "consultedAt": "2026-12-05T00:02:31-03:00"
     },
     "tr": {
       "reference": "01/12/2026",
-      "consultedAt": "2026-12-04T18:09:58-03:00"
+      "consultedAt": "2026-12-05T00:02:32-03:00"
     },
     "ipca": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-04T18:09:58-03:00"
+      "consultedAt": "2026-12-05T00:02:33-03:00"
     },
     "ipca12": {
       "reference": "outubro 2026",
-      "consultedAt": "2026-12-04T18:09:59-03:00"
+      "consultedAt": "2026-12-05T00:02:34-03:00"
     },
     "unemp": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-04T18:09:59-03:00"
+      "consultedAt": "2026-12-05T00:02:34-03:00"
     },
     "employed": {
       "reference": "ago-set-out 2026",
-      "consultedAt": "2026-12-04T18:09:59-03:00"
+      "consultedAt": "2026-12-05T00:02:35-03:00"
     },
     "population": {
       "reference": "2026",
-      "consultedAt": "2026-12-04T18:10:00-03:00"
+      "consultedAt": "2026-12-05T00:02:35-03:00"
     },
     "usdPtax": {
       "reference": "04/12/2026",
-      "consultedAt": "2026-12-04T18:10:00-03:00"
+      "consultedAt": "2026-12-05T00:02:36-03:00"
     },
     "treasury": {
       "reference": "Tesouro Prefixado 2029 / Tesouro IPCA+ 2032",
@@ -57,15 +57,15 @@
     },
     "igpm": {
       "reference": "01/11/2026",
-      "consultedAt": "2026-12-04T18:09:58-03:00"
+      "consultedAt": "2026-12-05T00:02:32-03:00"
     },
     "usdCommercial": {
-      "reference": "2026-12-04 18:09:53",
-      "consultedAt": "2026-12-04T18:09:56-03:00"
+      "reference": "2026-12-04 19:07:09",
+      "consultedAt": "2026-12-05T00:02:29-03:00"
     },
     "eurCommercial": {
-      "reference": "2026-12-04 17:56:32",
-      "consultedAt": "2026-12-04T18:09:56-03:00"
+      "reference": "2026-12-04 19:01:33",
+      "consultedAt": "2026-12-05T00:02:29-03:00"
     }
   },
   "state": {
@@ -630,26 +630,26 @@
     ],
     "usdCommercial": [
       {
-        "label": "2026-12-04 18:09:53",
-        "dateTime": "2026-12-04 18:09:53",
-        "value": 5.7055,
-        "bid": 5.7055,
-        "ask": 5.7061,
+        "label": "2026-12-04 19:07:09",
+        "dateTime": "2026-12-04 19:07:09",
+        "value": 5.7034,
+        "bid": 5.7034,
+        "ask": 5.7039,
         "high": 5.714,
         "low": 5.6586,
-        "pctChange": 0.802106
+        "pctChange": 0.765004
       }
     ],
     "eurCommercial": [
       {
-        "label": "2026-12-04 17:56:32",
-        "dateTime": "2026-12-04 17:56:32",
-        "value": 6.1775,
-        "bid": 6.1775,
-        "ask": 6.1795,
+        "label": "2026-12-04 19:01:33",
+        "dateTime": "2026-12-04 19:01:33",
+        "value": 6.1624,
+        "bid": 6.1624,
+        "ask": 6.1644,
         "high": 6.1869,
         "low": 6.1134,
-        "pctChange": 0.909864
+        "pctChange": 0.663205
       }
     ]
   },
